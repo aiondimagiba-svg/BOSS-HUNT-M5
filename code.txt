@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Boss Spawn Timer</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #0f0f14;
+  color: #fff;
+  padding: 20px;
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.table {
+  max-width: 1100px;
+  margin: auto;
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.table th, .table td {
+  border-bottom: 1px solid #2a2a3a;
+  padding: 10px;
+  text-align: center;
+}
+
+.table th {
+  background: #1c1c2b;
+}
+
+.boss {
+  color: #ff4d4d;
+  font-weight: bold;
+}
+
+.magic { color: #6cb6ff; }
+.melee { color: #ffa657; }
+
+.timer {
+  font-weight: bold;
+  color: #00ff99;
+}
+</style>
+</head>
+
+<body>
+
+<h1>All Bosses – Spawn Timer (Part 2)</h1>
+
+<table class="table">
+<thead>
+<tr>
+<th>Boss</th>
+<th>Type</th>
+<th>Level</th>
+<th>Status</th>
+<th>Respawn</th>
+<th>Countdown</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody id="bossTable"></tbody>
+</table>
+
+<script>
+const bosses = [
+  { name:"Benji", type:"Magic", level:120, respawn:40*3600+34*60, location:"Silvergrass" },
+  { name:"Clementis", type:"Magic", level:70, respawn:55*3600+4*60, location:"Corrupted Basin" },
+  { name:"Thymele", type:"Magic", level:85, respawn:62*3600+34*60, location:"Twilight Hill" },
+  { name:"Neutro", type:"Magic", level:80, respawn:86*3600+34*60, location:"Desert of the Screaming" },
+  { name:"Auraq", type:"Magic", level:100, respawn:112*3600+34*60, location:"Garbana 2F" },
+  { name:"Roderick", type:"Melee", level:95, respawn:158*3600+34*60, location:"Garbana 1F" }
+];
+
+const table = document.getElementById("bossTable");
+
+bosses.forEach((boss, index) => {
+  boss.timeLeft = boss.respawn;
+  table.innerHTML += `
+    <tr>
+      <td class="boss">🔴 ${boss.name}</td>
+      <td class="${boss.type.toLowerCase()}">${boss.type}</td>
+      <td>${boss.level}</td>
+      <td>Sched</td>
+      <td>${formatTime(boss.respawn)}</td>
+      <td class="timer" id="timer-${index}"></td>
+      <td>${boss.location}</td>
+    </tr>
+  `;
+});
+
+function formatTime(sec) {
+  let h = Math.floor(sec / 3600);
+  let m = Math.floor((sec % 3600) / 60);
+  let s = sec % 60;
+  return `${h}h ${m}m ${s}s`;
+}
+
+function updateTimers() {
+  bosses.forEach((boss, i) => {
+    boss.timeLeft--;
+    if (boss.timeLeft <= 0) boss.timeLeft = boss.respawn;
+    document.getElementById(`timer-${i}`).textContent = formatTime(boss.timeLeft);
+  });
+}
+
+setInterval(updateTimers, 1000);
+updateTimers();
+</script>
+
+</body>
+</html>
